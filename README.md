@@ -1,5 +1,8 @@
 # Token Analyzer for Claude Code
 
+
+<img src="https://raw.githubusercontent.com/mahadi2002/mahadi2002/main/assets/diagrams/claude-token-analyzer.svg" width="100%" alt="claude-token-analyzer: local logs → parsed with no API calls → usage and leak analysis → dashboard and daily tips"/>
+
 See where your Claude Code tokens go, how close you are to your plan limits, and how to waste fewer of them.
 
 A Claude Code plugin that reads the session logs already on your computer and builds a private dashboard: usage by day, week, month, year and all time, exact 5-hour windows, your real plan-limit percentages, a token-leak analyzer with one-tap fixes, live warnings while you work, and a short daily report. Everything runs locally in plain Python. It makes no network calls and spends no tokens.
