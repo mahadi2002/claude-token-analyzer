@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+License
+- `LICENSE` now explicitly lets you install and use the plugin, free, for personal or internal business purposes. Copying, modifying and redistributing it still need written consent.
+
 ## 0.3.0 (2026-12-07)
 
 Renamed

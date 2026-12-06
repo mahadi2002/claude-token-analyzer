@@ -2,12 +2,22 @@ All Rights Reserved
 
 Copyright (c) 2026 Mahadi Hasan Tanmay
 
-This repository and its contents are published for viewing purposes only.
-No permission is granted to use, copy, modify, merge, publish, distribute,
-sublicense, and/or sell copies of this software, in whole or in part,
-without the prior written consent of the copyright holder.
+Permission to install and use
+-----------------------------
+You may install this software as a Claude Code plugin, from this repository
+or from the mahadi-plugins marketplace, and use it, for personal or internal
+business purposes, free of charge. This includes the copies that Claude Code
+makes when it installs or updates the plugin. The output it generates (your
+dashboard, reports and usage data) is yours.
 
-To request permission for use, please reach out via
+Everything else is reserved
+---------------------------
+Except as permitted above, no permission is granted to copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of this software, or to
+create works based on it, in whole or in part, without the prior written
+consent of the copyright holder.
+
+To request other permissions, please reach out via
 https://github.com/mahadi2002.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR

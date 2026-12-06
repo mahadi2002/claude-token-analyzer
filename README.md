@@ -134,6 +134,6 @@ Run the tests with `python3 -m unittest discover -s tests`. CI runs them on Wind
 
 ## License
 
-All rights reserved; see [LICENSE](LICENSE). To ask about other uses, reach out via [GitHub](https://github.com/mahadi2002). Bundled d3 is ISC-licensed; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+All rights reserved, with free permission to install and use the plugin for personal or internal business purposes; see [LICENSE](LICENSE). Copying, modifying or redistributing it needs written consent. To ask about other uses, reach out via [GitHub](https://github.com/mahadi2002). Bundled d3 is ISC-licensed; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 Built by [Mahadi Hasan Tanmay](https://github.com/mahadi2002).
