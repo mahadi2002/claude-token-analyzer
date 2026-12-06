@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+Renamed
+- The plugin is now **Token Sentinel** (slug `token-sentinel`; was `token-analyzer`). Commands are `/token-sentinel:usage` and `/token-sentinel:setup-statusline`. Your data keeps its original location (`~/.claude-token-analyzer/`, `$CTA_HOME`) and format, so nothing needs migrating.
+
+New
+- Status line v2: themeable, multi-segment (`statusline_order`: project, git branch, model, effort, 5h/7d/ctx %, cost, session time, lines changed, cache savings -- pick and order your own). Colour via `statusline_theme` (`default`, `nord`, `gruvbox`, `light`, `mono`) and `statusline_color`.
+- The 5-hour/weekly limit segments warn live, in colour, when the recent pace would exhaust the limit before it resets, using the same forecast the dashboard already calculated.
+- A matching live nudge: "at the recent pace you'd hit your 5-hour/weekly limit around HH:MM" -- once per session, from the status line's own recorded samples, no transcript or extra cost needed.
+- The daily report now calls out the 5-hour forecast too, not just the weekly one.
+
 ## 0.2.0 (2026-10-21)
 
 Accuracy

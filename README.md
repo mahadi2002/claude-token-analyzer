@@ -1,7 +1,7 @@
-# Token Analyzer for Claude Code
+# Token Sentinel for Claude Code
 
 
-<img src="https://raw.githubusercontent.com/mahadi2002/mahadi2002/main/assets/diagrams/claude-token-analyzer.svg" width="100%" alt="claude-token-analyzer: local logs → parsed with no API calls → usage and leak analysis → dashboard and daily tips"/>
+<img src="https://raw.githubusercontent.com/mahadi2002/mahadi2002/main/assets/diagrams/claude-token-analyzer.svg" width="100%" alt="Token Sentinel: local logs → parsed with no API calls → usage and leak analysis → dashboard and daily tips"/>
 
 See where your Claude Code tokens go, how close you are to your plan limits, and how to waste fewer of them.
 
@@ -21,15 +21,15 @@ In Claude Code:
 
 ```
 /plugin marketplace add mahadi2002/claude-token-analyzer
-/plugin install token-analyzer@mahadi-plugins
+/plugin install token-sentinel@mahadi-plugins
 ```
 
 Requires Python 3.9+ on your PATH (`python3` or `python`). No packages to install.
 
 Then:
 
-1. Run `/token-analyzer:usage` once. It reads your logs, writes the report and opens the dashboard in your browser. After that it refreshes itself in the background the first time you start Claude Code each day.
-2. Optional, recommended: run `/token-analyzer:setup-statusline` to show `5h 42% · 7d 18% · ctx 31%` in your status line and record your real plan-limit use for the dashboard. Your previous status line keeps working after ours.
+1. Run `/token-sentinel:usage` once. It reads your logs, writes the report and opens the dashboard in your browser. After that it refreshes itself in the background the first time you start Claude Code each day.
+2. Optional, recommended: run `/token-sentinel:setup-statusline` to show a themed, multi-segment status line (project, git branch, model, `5h 42% · 7d 18% · ctx 31%`, cost, time) and record your real plan-limit use for the dashboard. It warns live if your recent pace would hit a limit before it resets. Your previous status line keeps working after ours.
 
 ## Updates
 
@@ -56,7 +56,7 @@ Turn on auto-update for `mahadi-plugins` in `/plugin`, or run `/plugin marketpla
 | Model overkill | possible | Opus or Fable used for light steps | Sonnet or Haiku for routine work |
 | Context bloat | possible | context per request above your target (your own median, 60k–150k) | `/compact` at milestones, `/clear` between tasks |
 
-**Live nudges.** Before a prompt, a one-line warning appears if the context is far above your target or the cache has expired on a large session. It shows once per session, uses no tokens, and can be turned off.
+**Live nudges.** Before a prompt, a one-line warning appears if the context is far above your target, the cache has expired on a large session, or (once the status line is set up) your recent pace would hit your 5-hour or weekly limit before it resets. It shows once per session per kind, uses no tokens, and can be turned off.
 
 **Session drill-down.** Tap any session to see its context per request over time, with leaks and compactions marked.
 
@@ -83,13 +83,15 @@ Your settings live outside the plugin, so updates never overwrite them:
 
 ```
 ~/.claude-token-analyzer/
-  config.json   plan, cache lifetime, day start, context target, thresholds, privacy, nudges, auto-refresh
+  config.json   plan, cache lifetime, day start, context target, thresholds, privacy, nudges, auto-refresh, status line
   labels.json   {"<first 8 chars of a session id>": ["Project", "Task type"]}
   limits.jsonl  plan-limit readings from the status line
   out/          agg.json, CSVs, report.json, report.md, dashboard.html
 ```
 
 Projects come from each session's working folder; task types from keyword rules on the title and first prompt (`TASK_RULES` in `scripts/analyze.py`). Set `CTA_HOME` to keep the data somewhere else. Ask Claude about your usage any time; the bundled skill knows where everything is.
+
+**Status line.** `statusline_order` is a comma list of segments, left to right (drop one to hide it): `project, git, model, effort, 5h, 7d, ctx, cost, time, lines, savings`. `statusline_theme` is `default`, `nord`, `gruvbox`, `light` or `mono`. `statusline_color` is `auto` (off when `NO_COLOR` is set), `always` or `never`.
 
 Run the scripts directly if you prefer:
 
@@ -109,7 +111,7 @@ python3 scripts/make_report.py --day 2026-10-20 --force
 ```
 .claude-plugin/   plugin and marketplace manifests (+ icon)
 hooks/            daily background refresh (SessionStart), live nudges (UserPromptSubmit)
-commands/         /token-analyzer:usage, /token-analyzer:setup-statusline
+commands/         /token-sentinel:usage, /token-sentinel:setup-statusline
 skills/           answers questions about your usage, explains settings
 scripts/          parse_logs, analyze, limits, build_usage, make_report, render_dashboard, refresh, hook, nudge, statusline
 data/             pricing.json

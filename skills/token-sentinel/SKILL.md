@@ -1,9 +1,9 @@
 ---
-name: token-analyzer
-description: Answer questions about the user's own Claude Code token usage (how much, when, on what, where tokens were wasted, plan-limit use) and customize the Token Analyzer dashboard. Use when the user asks about their tokens, usage, limits, costs, 5-hour windows, or wants to change the dashboard's settings or labels.
+name: token-sentinel
+description: Answer questions about the user's own Claude Code token usage (how much, when, on what, where tokens were wasted, plan-limit use) and customize the Token Sentinel dashboard. Use when the user asks about their tokens, usage, limits, costs, 5-hour windows, or wants to change the dashboard's settings or labels.
 ---
 
-# Token Analyzer
+# Token Sentinel
 
 Data lives in `~/.claude-token-analyzer/` (or `$CTA_HOME`). Scripts are in `${CLAUDE_PLUGIN_ROOT}/scripts`.
 
@@ -25,4 +25,4 @@ Data lives in `~/.claude-token-analyzer/` (or `$CTA_HOME`). Scripts are in `${CL
 4. Only Claude Code sessions on this computer are covered; claude.ai, the phone app and cloud sessions are not, though they share the same plan limits.
 
 ## Customizing
-Edit `config.json`: `plan` ("subscription"/"api"), `cache_ttl_minutes`, `day_start_hour`, `context_target` ("auto" or a number), `min_reprefill_tokens`, `polling_min_requests`, `polling_max_output_per_request`, `duplicate_window_hours`, `noisy_tool_output_chars`, `reference_model`, `report_history_days`, `privacy_mode`, `auto_refresh_on_session_start`, `open_dashboard_after_refresh`, `nudges`, `statusline_chain`, `extra_log_dirs`, `claude_projects_dir`. Relabel a session in `labels.json`. Then run `refresh.py`. Never edit files inside the plugin folder for personal settings; updates replace them. Prices live in the plugin's `data/pricing.json`.
+Edit `config.json`: `plan` ("subscription"/"api"), `cache_ttl_minutes`, `day_start_hour`, `context_target` ("auto" or a number), `min_reprefill_tokens`, `polling_min_requests`, `polling_max_output_per_request`, `duplicate_window_hours`, `noisy_tool_output_chars`, `reference_model`, `report_history_days`, `privacy_mode`, `auto_refresh_on_session_start`, `open_dashboard_after_refresh`, `nudges`, `statusline_chain`, `statusline_order`, `statusline_theme`, `statusline_color`, `extra_log_dirs`, `claude_projects_dir`. Relabel a session in `labels.json`. Then run `refresh.py`. Never edit files inside the plugin folder for personal settings; updates replace them. Prices live in the plugin's `data/pricing.json`.

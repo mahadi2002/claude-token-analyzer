@@ -118,11 +118,13 @@ def main(argv):
                 add("tip", f"{'Below' if w < avg else 'Above'} your 7-active-day average of {F(avg)} by {pct(abs(w - avg) / avg)}. "
                            f"Likely-avoidable share {pct(today_sh)} vs {pct(sh)} over those days ({'better' if today_sh <= sh else 'worse'}).")
     fc = (agg.get("limits") or {}).get("forecast") or {}
-    if fc.get("seven_day"):
-        sd = fc["seven_day"]
-        msg = f"Weekly limit at {sd['pct']:.0f}% (last reading)."
-        if sd.get("hits_at"):
-            msg += f" At the recent pace it runs out {datetime.fromtimestamp(sd['hits_at']):%a %H:%M}, before it resets."
+    for key, name in (("five_hour", "5-hour"), ("seven_day", "Weekly")):
+        win = fc.get(key)
+        if not win:
+            continue
+        msg = f"{name} limit at {win['pct']:.0f}% (last reading)."
+        if win.get("hits_at"):
+            msg += f" At the recent pace it runs out {datetime.fromtimestamp(win['hits_at']):%a %H:%M}, before it resets."
         extra.append(msg)
 
     cut = (datetime.fromisoformat(report_day) - timedelta(days=cfg["report_history_days"])).date().isoformat()
