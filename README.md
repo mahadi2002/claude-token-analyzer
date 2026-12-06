@@ -24,7 +24,7 @@ In Claude Code:
 /plugin install token-sentinel@mahadi-plugins
 ```
 
-Requires Python 3.9+ on your PATH (`python3` or `python`). No packages to install.
+Requires Python 3.10+ on your PATH (`python3` or `python`). No packages to install.
 
 **Upgrading from `token-analyzer`?** The plugin was renamed in 0.3.0, so the old install won't update by itself. Your history, settings and labels stay where they are (`~/.claude-token-analyzer/`). Run:
 
