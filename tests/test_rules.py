@@ -4,6 +4,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 TMP = tempfile.mkdtemp()
@@ -120,21 +121,76 @@ class Hooks(unittest.TestCase):
             f.write(json.dumps({"type": "assistant", "timestamp": "2099-01-01T00:00:00Z", "message": {"usage": {"input_tokens": 5, "cache_read_input_tokens": 400000}}}) + "\n")
         env = {**os.environ, "CTA_HOME": TMP}
         inp = json.dumps({"session_id": "abc", "transcript_path": tp})
-        run1 = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "nudge.py")], input=inp, capture_output=True, text=True, env=env)
+        run1 = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "nudge.py")], input=inp, capture_output=True, text=True, encoding="utf-8", env=env)
         self.assertIn("systemMessage", run1.stdout)
-        run2 = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "nudge.py")], input=inp, capture_output=True, text=True, env=env)
+        run2 = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "nudge.py")], input=inp, capture_output=True, text=True, encoding="utf-8", env=env)
         self.assertIn("systemMessage", run2.stdout)   # second level (over twice the target)
-        run3 = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "nudge.py")], input=inp, capture_output=True, text=True, env=env)
+        run3 = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "nudge.py")], input=inp, capture_output=True, text=True, encoding="utf-8", env=env)
         self.assertEqual(run3.stdout.strip(), "")
 
+    def test_nudge_warns_on_limit_forecast(self):
+        home = tempfile.mkdtemp()  # own CTA_HOME: an isolated, fresh limits.jsonl and nudge state
+        reset = round(time.time()) + 6 * 3600
+        env = {**os.environ, "CTA_HOME": home}
+        for pct in (10, 60):  # two rising samples a clear second apart -> an extreme pace, so forecast() sets hits_at
+            subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "statusline.py")],
+                            input=json.dumps({"rate_limits": {"five_hour": {"used_percentage": pct, "resets_at": reset}}}),
+                            capture_output=True, text=True, encoding="utf-8", env=env)
+            time.sleep(1.1)
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "nudge.py")],
+                            input=json.dumps({"session_id": "limsess000", "transcript_path": ""}),
+                            capture_output=True, text=True, encoding="utf-8", env=env)
+        self.assertIn("systemMessage", r.stdout)
+        self.assertIn("5-hour", r.stdout)
+
     def test_statusline_records_limits(self):
-        env = {**os.environ, "CTA_HOME": TMP}
+        home = tempfile.mkdtemp()  # own CTA_HOME: read back below by first line, so it must hold only this sample
+        # NO_COLOR: plain legacy output (no project/git/model/cost in the input, so only these three show)
+        env = {**os.environ, "CTA_HOME": home, "NO_COLOR": "1"}
         inp = json.dumps({"rate_limits": {"five_hour": {"used_percentage": 42, "resets_at": T0}, "seven_day": {"used_percentage": 18, "resets_at": T0 + 86400}},
                           "context_window": {"used_percentage": 31}})
-        r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "statusline.py")], input=inp, capture_output=True, text=True, env=env)
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "statusline.py")], input=inp, capture_output=True, text=True, encoding="utf-8", env=env)
         self.assertEqual(r.stdout.strip(), "5h 42% · 7d 18% · ctx 31%")
-        with open(os.path.join(TMP, "limits.jsonl")) as f:
+        with open(os.path.join(home, "limits.jsonl")) as f:
             self.assertEqual(json.loads(f.readline())["five_pct"], 42)
+
+
+class Statusline(unittest.TestCase):
+    def run_sl(self, payload, no_color=True, extra_env=None, home=None):
+        env = {**os.environ, "CTA_HOME": home or TMP, **(extra_env or {})}
+        if no_color:
+            env["NO_COLOR"] = "1"
+        else:
+            env.pop("NO_COLOR", None)
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "statusline.py")],
+                            input=json.dumps(payload), capture_output=True, text=True, encoding="utf-8", env=env)
+        return r.stdout.strip()
+
+    def test_color_on_by_default(self):
+        out = self.run_sl({"context_window": {"used_percentage": 5}}, no_color=False)
+        self.assertIn("\x1b[", out)
+
+    def test_project_model_cost_time_segments(self):
+        work = os.path.join(TMP, "myproj")
+        os.makedirs(work, exist_ok=True)
+        out = self.run_sl({"workspace": {"current_dir": work}, "model": {"display_name": "Sonnet 5.5"},
+                            "cost": {"total_cost_usd": 0.12, "total_duration_ms": 300000}})
+        self.assertIn("myproj", out)
+        self.assertIn("Sonnet 5.5", out)
+        self.assertIn("$0.12", out)
+        self.assertIn("5m", out)
+
+    def test_missing_segments_are_skipped_not_blank(self):
+        out = self.run_sl({"context_window": {"used_percentage": 5}})
+        self.assertEqual(out, "ctx 5%")  # no project/git/model/limits/cost/time in the input
+
+    def test_limit_warning_marker_when_pace_would_exhaust_it_early(self):
+        home = tempfile.mkdtemp()  # own CTA_HOME, isolated from other tests' limits.jsonl samples
+        reset = round(time.time()) + 4 * 3600  # far enough that only an extreme pace trips the warning
+        self.run_sl({"rate_limits": {"five_hour": {"used_percentage": 10, "resets_at": reset}}}, home=home)
+        time.sleep(1.1)  # statusline.py rounds its sample timestamp to the second; force two distinct ones
+        out = self.run_sl({"rate_limits": {"five_hour": {"used_percentage": 60, "resets_at": reset}}}, home=home)
+        self.assertIn("⚠", out)
 
 
 if __name__ == "__main__":

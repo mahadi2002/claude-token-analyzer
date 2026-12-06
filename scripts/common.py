@@ -1,6 +1,7 @@
-"""Shared settings and paths for Token Analyzer.
+"""Shared settings and paths for Token Sentinel (plugin slug: token-sentinel; formerly token-analyzer).
 
-User data lives outside the plugin, so plugin updates never touch it:
+User data lives outside the plugin, so plugin updates never touch it. The folder and env var keep
+their original names across the rename so existing installs keep their history with no migration:
     ~/.claude-token-analyzer/   (override with CTA_HOME)
         config.json   your settings (missing keys fall back to DEFAULTS)
         labels.json   manual project / task-type overrides per session
@@ -36,6 +37,9 @@ DEFAULTS = {
     "open_dashboard_after_refresh": False,
     "nudges": True,                     # one-line warnings while you work (UserPromptSubmit hook)
     "statusline_chain": "",             # your previous status line command, shown after ours
+    "statusline_order": "project,git,model,5h,7d,ctx,cost,time",  # segments, left to right; also: effort, lines, savings
+    "statusline_theme": "default",      # default, nord, gruvbox, light, mono
+    "statusline_color": "auto",         # "auto" (off if NO_COLOR is set), "always" or "never"
 }
 
 HOME = os.environ.get("CTA_HOME") or os.path.join(os.path.expanduser("~"), ".claude-token-analyzer")

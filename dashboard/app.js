@@ -1,4 +1,4 @@
-/* Token Analyzer dashboard renderer. Reads window.__CTA_DATA = {agg, report}. */
+/* Token Sentinel dashboard renderer. Reads window.__CTA_DATA = {agg, report}. */
 (function () {
   const D = window.__CTA_DATA || {};
   const A = D.agg, REPORT = D.report || [];
@@ -234,7 +234,7 @@
     body.replaceChildren();
     if (!fc) {
       $('lim-at').textContent = '';
-      body.appendChild(el('p', 'ux-sub', 'Track your real 5-hour and weekly limits here: run /token-analyzer:setup-statusline once. It records the percentages Claude Code already shows, with no tokens used.'));
+      body.appendChild(el('p', 'ux-sub', 'Track your real 5-hour and weekly limits here: run /token-sentinel:setup-statusline once. It records the percentages Claude Code already shows, with no tokens used.'));
       return;
     }
     $('lim-at').textContent = 'last reading ' + d3.timeFormat('%a %H:%M')(new Date(fc.at * 1000));
@@ -377,7 +377,7 @@
     el('p', null, `Each request gets at most one leak cause, so nothing is counted twice. "Likely" covers clear waste; "possible" adds large contexts, noisy tool output and top-tier models on light steps. Your context target is ${C(META.context_target)} (your 30-day median is ${C(META.median_context)}). The prompt cache is assumed to last ${META.cache_ttl_minutes} minutes.`),
     el('p', null, `A day runs from ${hh(META.day_start_hour)} to ${hh(META.day_start_hour)}; weeks start Monday. 5-hour windows open at your first request after the previous one closed. Subagents account for ${P(META.subagent_share)} of usage.` + (META.unknown_models.length ? ' Unknown models priced as the reference: ' + META.unknown_models.join(', ') + '.' : '')),
     el('p', null, 'Only Claude Code sessions on this computer are included. claude.ai, the mobile app and cloud sessions leave no local logs.'));
-  $('foot').textContent = `Token Analyzer ${META.version} · ${META.files} log files · your data never leaves this computer.`;
+  $('foot').textContent = `Token Sentinel ${META.version} · ${META.files} log files · your data never leaves this computer.`;
   if (!CAL.weighted_per_pct_5h) $('unit').querySelector('option[value=pct]').disabled = true;
 
   document.querySelectorAll('.ux-seg button').forEach((b) => b.addEventListener('click', () => go(b.dataset.lvl)));
@@ -389,7 +389,7 @@
     const m = A.levels[S.lvl][S.key];
     const lines = [`${periodName(S.lvl, S.key)}: ${C(m.weighted)} weighted tokens (≈ $${(m.weighted * usdPerW).toFixed(2)} at API prices), ${N(m.requests)} requests, ${m.sessions} sessions.`,
       `${P(m.weighted ? 1 - m.avoid_low / m.weighted : 0)} efficient; avoidable ${C(m.avoid_low)}–${C(m.avoid_high)}.`,
-      m.leaks[0] ? `Biggest leak: ${m.leaks[0][0].toLowerCase()}.` : 'No leaks found.', `Context per request ${C(m.avg_context)} (target ${C(META.context_target)}).`, '— Token Analyzer for Claude Code'];
+      m.leaks[0] ? `Biggest leak: ${m.leaks[0][0].toLowerCase()}.` : 'No leaks found.', `Context per request ${C(m.avg_context)} (target ${C(META.context_target)}).`, '— Token Sentinel for Claude Code'];
     copyText(lines.join('\n'), e.currentTarget);
   });
   document.querySelectorAll('.ux-i').forEach((b) => b.addEventListener('click', () => { const p = $(b.dataset.info); p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden)); }));

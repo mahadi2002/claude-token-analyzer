@@ -27,7 +27,7 @@ def main():
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     html = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Token Analyzer</title>
+<title>Token Sentinel</title>
 <style>{read("theme.css")}</style>
 <script>{read("d3.v7.9.0.min.js")}</script>
 </head><body><div id="dash-root">
