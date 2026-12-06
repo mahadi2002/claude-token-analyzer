@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (2026-12-07)
 
 Requirements
 - Python 3.10 or newer. 3.9 reached end of life in October 2025 and is no longer tested. Nothing uses 3.10-only features yet, so 3.9 (for example the `python3` from macOS's Command Line Tools) still runs today, but that may change without notice.

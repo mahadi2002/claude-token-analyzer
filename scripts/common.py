@@ -15,7 +15,7 @@ import re
 import sys
 from datetime import datetime, timedelta
 
-VERSION = "0.3.1"
+VERSION = "0.4.0"
 PLUGIN_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 DEFAULTS = {
