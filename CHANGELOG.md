@@ -4,6 +4,13 @@
 
 Renamed
 - The plugin is now **Token Sentinel** (slug `token-sentinel`; was `token-analyzer`). Commands are `/token-sentinel:usage` and `/token-sentinel:setup-statusline`. Your data keeps its original location (`~/.claude-token-analyzer/`, `$CTA_HOME`) and format, so nothing needs migrating.
+- **Upgrading from `token-analyzer`:** the old install won't update itself. Run `/plugin marketplace update mahadi-plugins`, `/plugin uninstall token-analyzer@mahadi-plugins`, `/plugin install token-sentinel@mahadi-plugins`, restart Claude Code, then `/token-sentinel:setup-statusline` if you use the status line.
+
+License
+- Now all rights reserved (see `LICENSE`); the README and manifests said Apache-2.0 and have been corrected.
+
+CI
+- The Linux Python 3.9 job runs on `ubuntu-22.04`; `ubuntu-latest` no longer has a 3.9 build for `setup-python`.
 
 New
 - Status line v2: themeable, multi-segment (`statusline_order`: project, git branch, model, effort, 5h/7d/ctx %, cost, session time, lines changed, cache savings -- pick and order your own). Colour via `statusline_theme` (`default`, `nord`, `gruvbox`, `light`, `mono`) and `statusline_color`.

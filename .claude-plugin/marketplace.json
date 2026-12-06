@@ -13,7 +13,7 @@
       "source": "./",
       "description": "Local dashboard and daily report of your Claude Code token usage, with a token-leak analyzer and tips.",
       "version": "0.2.0",
-      "license": "Apache-2.0"
+      "license": "SEE LICENSE IN LICENSE"
     }
   ]
 }

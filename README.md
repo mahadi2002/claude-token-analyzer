@@ -26,6 +26,16 @@ In Claude Code:
 
 Requires Python 3.9+ on your PATH (`python3` or `python`). No packages to install.
 
+**Upgrading from `token-analyzer`?** The plugin was renamed in 0.3.0, so the old install won't update by itself. Your history, settings and labels stay where they are (`~/.claude-token-analyzer/`). Run:
+
+```
+/plugin marketplace update mahadi-plugins
+/plugin uninstall token-analyzer@mahadi-plugins
+/plugin install token-sentinel@mahadi-plugins
+```
+
+Then restart Claude Code and, if you used the status line, run `/token-sentinel:setup-statusline` once so it points at the new install.
+
 Then:
 
 1. Run `/token-sentinel:usage` once. It reads your logs, writes the report and opens the dashboard in your browser. After that it refreshes itself in the background the first time you start Claude Code each day.
@@ -124,6 +134,6 @@ Run the tests with `python3 -m unittest discover -s tests`. CI runs them on Wind
 
 ## License
 
-Apache-2.0. Bundled d3 is ISC-licensed; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+All rights reserved; see [LICENSE](LICENSE). To ask about other uses, reach out via [GitHub](https://github.com/mahadi2002). Bundled d3 is ISC-licensed; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 Built by [Mahadi Hasan Tanmay](https://github.com/mahadi2002).
