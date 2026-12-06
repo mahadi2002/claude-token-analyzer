@@ -42,7 +42,7 @@ def main(argv):
     subprocess.check_call([sys.executable, "-m", "unittest", "discover", "-s", "tests"], cwd=ROOT)
     subprocess.check_call(["git", "add", "-A"], cwd=ROOT)
     subprocess.check_call(["git", "commit", "-m", f"Release v{v}"], cwd=ROOT)
-    subprocess.check_call(["git", "tag", f"v{v}"], cwd=ROOT)
+    subprocess.check_call(["git", "tag", "-a", f"v{v}", "-m", f"v{v}"], cwd=ROOT)  # annotated: --follow-tags skips lightweight tags
     if "--no-push" not in argv:
         subprocess.check_call(["git", "push", "--follow-tags"], cwd=ROOT)
     print("Released", v)
