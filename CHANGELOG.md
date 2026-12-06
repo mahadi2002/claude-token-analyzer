@@ -5,6 +5,9 @@
 Requirements
 - Python 3.10 or newer. 3.9 reached end of life in October 2025 and is no longer tested. Nothing uses 3.10-only features yet, so 3.9 (for example the `python3` from macOS's Command Line Tools) still runs today, but that may change without notice.
 
+CI
+- `actions/checkout` and `actions/setup-python` moved to v7 (Node 24), clearing GitHub's Node 20 deprecation warning.
+
 ## 0.3.1 (2026-12-07)
 
 Fixed
