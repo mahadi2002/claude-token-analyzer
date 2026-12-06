@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-12-07)
 
 Renamed
 - The plugin is now **Token Sentinel** (slug `token-sentinel`; was `token-analyzer`). Commands are `/token-sentinel:usage` and `/token-sentinel:setup-statusline`. Your data keeps its original location (`~/.claude-token-analyzer/`, `$CTA_HOME`) and format, so nothing needs migrating.
