@@ -1,14 +1,21 @@
-"""SessionStart hook. Once per usage day it starts a refresh in the background and returns at once,
-so Claude Code never waits and no tokens are used. Every other session that day it does nothing."""
+"""SessionStart hook. Keeps the status line launcher pointed at this plugin version, then, once per
+usage day, starts a refresh in the background and returns at once, so Claude Code never waits and
+no tokens are used. Every other session that day it only does the launcher check."""
 import os
 import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import HOME, current_day, load_config  # noqa: E402
+import launcher  # noqa: E402
 
 
 def main():
+    try:
+        launcher.install()
+        launcher.repair_settings()
+    except Exception:
+        pass  # never break session start
     try:
         cfg = load_config()
         if not cfg.get("auto_refresh_on_session_start", True):

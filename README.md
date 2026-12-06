@@ -34,7 +34,7 @@ Requires Python 3.9+ on your PATH (`python3` or `python`). No packages to instal
 /plugin install token-sentinel@mahadi-plugins
 ```
 
-Then restart Claude Code and, if you used the status line, run `/token-sentinel:setup-statusline` once so it points at the new install.
+Then restart Claude Code. If you used the status line, it switches to the new install by itself at the first session start.
 
 Then:
 

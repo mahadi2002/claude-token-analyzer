@@ -14,8 +14,9 @@ Colour with "statusline_theme" (default, nord, gruvbox, light, mono) and "status
 ("auto" -- off when NO_COLOR is set, "always" or "never"). To keep your previous status line too,
 set "statusline_chain" to its command; its output is shown after ours.
 
-Install: /token-sentinel:setup-statusline (or add to ~/.claude/settings.json):
-  "statusLine": {"type": "command", "command": "python3 \"<plugin>/scripts/statusline.py\""}
+Install: /token-sentinel:setup-statusline. It points the status line at a launcher in
+~/.claude-token-analyzer/ (see launcher.py), not at this file, because this file's folder changes
+with every plugin version.
 """
 import json
 import os

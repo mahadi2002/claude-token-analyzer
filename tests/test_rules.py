@@ -193,5 +193,54 @@ class Statusline(unittest.TestCase):
         self.assertIn("⚠", out)
 
 
+class Launcher(unittest.TestCase):
+    def setUp(self):
+        self.home, self.cfgdir = tempfile.mkdtemp(), tempfile.mkdtemp()
+        with open(os.path.join(self.home, "config.json"), "w") as f:
+            json.dump({"auto_refresh_on_session_start": False}, f)  # no background refresh from the hook
+        self.env = {**os.environ, "CTA_HOME": self.home, "CLAUDE_CONFIG_DIR": self.cfgdir, "NO_COLOR": "1"}
+
+    def write_settings(self, command):
+        with open(os.path.join(self.cfgdir, "settings.json"), "w") as f:
+            json.dump({"theme": "dark", "statusLine": {"type": "command", "command": command}}, f)
+
+    def read_settings(self):
+        with open(os.path.join(self.cfgdir, "settings.json")) as f:
+            return json.load(f)
+
+    def run_py(self, path, stdin=""):
+        return subprocess.run([sys.executable, path], input=stdin, capture_output=True, text=True, encoding="utf-8", env=self.env)
+
+    def test_hook_installs_launcher_and_repoints_a_versioned_path(self):
+        self.write_settings('python3 "C:/u/.claude/plugins/cache/mahadi-plugins/token-analyzer/0.2.0/scripts/statusline.py"')
+        self.run_py(os.path.join(ROOT, "scripts", "hook.py"))
+        launcher = os.path.join(self.home, "statusline-launcher.py")
+        self.assertTrue(os.path.isfile(launcher))
+        with open(os.path.join(self.home, "plugin_root.txt")) as f:
+            self.assertEqual(f.read(), ROOT)
+        s = self.read_settings()
+        self.assertIn("statusline-launcher.py", s["statusLine"]["command"])
+        self.assertEqual(s["theme"], "dark")
+        out = self.run_py(launcher, json.dumps({"context_window": {"used_percentage": 5}})).stdout.strip()
+        self.assertEqual(out, "ctx 5%")
+
+    def test_hook_leaves_someone_elses_status_line_alone(self):
+        cmd = "sh 'C:/u/.claude/claude-desktop/statusline.sh'"
+        self.write_settings(cmd)
+        self.run_py(os.path.join(ROOT, "scripts", "hook.py"))
+        self.assertEqual(self.read_settings()["statusLine"]["command"], cmd)
+
+    def test_launcher_falls_back_to_the_newest_cached_version(self):
+        launcher = os.path.join(self.home, "statusline-launcher.py")
+        with open(os.path.join(ROOT, "scripts", "statusline_launcher.py"), encoding="utf-8") as src, open(launcher, "w", encoding="utf-8") as dst:
+            dst.write(src.read())  # no plugin_root.txt, so it has to search the cache
+        for ver in ("0.9.0", "0.10.0"):
+            d = os.path.join(self.cfgdir, "plugins", "cache", "mahadi-plugins", "token-sentinel", ver, "scripts")
+            os.makedirs(d)
+            with open(os.path.join(d, "statusline.py"), "w") as f:
+                f.write(f"print('{ver}')\n")
+        self.assertEqual(self.run_py(launcher).stdout.strip(), "0.10.0")
+
+
 if __name__ == "__main__":
     unittest.main()

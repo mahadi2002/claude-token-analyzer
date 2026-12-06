@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+Fixed
+- The status line no longer breaks after a plugin update. It used to run the script from the plugin's versioned folder (`.../token-sentinel/0.3.0/...`), which changes with every update. It now runs a small launcher at `~/.claude-token-analyzer/statusline-launcher.py` that always finds the installed version. Existing setups, including ones still pointing at an old `token-analyzer` folder, are switched over automatically at the next session start; only a `statusLine` that runs this plugin's own script is touched.
+
 License
 - `LICENSE` now explicitly lets you install and use the plugin, free, for personal or internal business purposes. Copying, modifying and redistributing it still need written consent.
 
